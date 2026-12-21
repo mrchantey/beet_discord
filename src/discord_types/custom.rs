@@ -45,22 +45,22 @@ pub enum RequestBody {
 }
 
 // ---------------------------------------------------------------------------
-// JsonError – lightweight error for request/response (de)serialisation
+// DiscordJsonError, a lightweight error for request/response (de)serialisation
 // ---------------------------------------------------------------------------
 
 /// Error produced when serialising a request body or deserialising a
 /// response body.  Converted into the transport-layer `HttpError` by the
 /// `From` impl in `discord_io::http`.
 #[derive(Debug)]
-pub struct JsonError(pub String);
+pub struct DiscordJsonError(pub String);
 
-impl std::fmt::Display for JsonError {
+impl std::fmt::Display for DiscordJsonError {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.write_str(&self.0)
 	}
 }
 
-impl std::error::Error for JsonError {}
+impl std::error::Error for DiscordJsonError {}
 
 // ---------------------------------------------------------------------------
 // IntoDiscordRequest trait
@@ -87,10 +87,10 @@ pub trait IntoDiscordRequest {
 	type Output;
 
 	/// Build the [`DiscordRequest`] from this value.
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError>;
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError>;
 
 	/// Parse raw response bytes into [`Self::Output`].
-	fn parse_response(bytes: &[u8]) -> Result<Self::Output, JsonError>;
+	fn parse_response(bytes: &[u8]) -> Result<Self::Output, DiscordJsonError>;
 }
 
 // ---------------------------------------------------------------------------
@@ -98,24 +98,26 @@ pub trait IntoDiscordRequest {
 // ---------------------------------------------------------------------------
 
 /// Serialise a value into a [`RequestBody::Json`].
-pub fn json_body<T: Serialize>(value: &T) -> Result<RequestBody, JsonError> {
+pub fn json_body<T: Serialize>(
+	value: &T,
+) -> Result<RequestBody, DiscordJsonError> {
 	serde_json::to_value(value)
 		.map(RequestBody::Json)
-		.map_err(|e| JsonError(e.to_string()))
+		.map_err(|e| DiscordJsonError(e.to_string()))
 }
 
 /// Deserialise a JSON response body.
 pub fn parse_json<T: serde::de::DeserializeOwned>(
 	bytes: &[u8],
-) -> Result<T, JsonError> {
+) -> Result<T, DiscordJsonError> {
 	serde_json::from_slice(bytes).map_err(|e| {
 		let raw = String::from_utf8_lossy(bytes);
-		JsonError(format!("{}: {}", e, &raw[..raw.len().min(200)]))
+		DiscordJsonError(format!("{}: {}", e, &raw[..raw.len().min(200)]))
 	})
 }
 
 /// "Parse" an empty response (204 No Content, etc.).
-pub fn parse_empty(_bytes: &[u8]) -> Result<(), JsonError> { Ok(()) }
+pub fn parse_empty(_bytes: &[u8]) -> Result<(), DiscordJsonError> { Ok(()) }
 
 // ---------------------------------------------------------------------------
 // Multipart helpers
@@ -237,7 +239,7 @@ pub struct RateLimitInfo {
 mod tests {
 	use super::*;
 
-	#[test]
+	#[beet::test]
 	fn json_body_serialises_value() {
 		let body = json_body(&serde_json::json!({"content": "hi"})).unwrap();
 		match body {
@@ -248,34 +250,34 @@ mod tests {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_json_deserialises() {
 		let bytes = br#"{"name":"test"}"#;
 		let val: serde_json::Value = parse_json(bytes).unwrap();
 		assert_eq!(val["name"], "test");
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_json_error_includes_snippet() {
 		let bytes = b"not json";
 		let err = parse_json::<serde_json::Value>(bytes).unwrap_err();
 		assert!(err.0.contains("not json"), "error should include raw body");
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_empty_always_succeeds() {
 		assert!(parse_empty(b"").is_ok());
 		assert!(parse_empty(b"some bytes").is_ok());
 	}
 
-	#[test]
+	#[beet::test]
 	fn generate_boundary_not_empty() {
 		let b = generate_boundary();
 		assert!(b.starts_with("BeetBoundary"));
 		assert!(b.len() > 20);
 	}
 
-	#[test]
+	#[beet::test]
 	fn build_multipart_produces_valid_body() {
 		let boundary = "TestBoundary";
 		let body =
@@ -288,7 +290,7 @@ mod tests {
 		assert!(body_str.contains("--TestBoundary--\r\n"));
 	}
 
-	#[test]
+	#[beet::test]
 	fn build_multipart_without_content() {
 		let boundary = "TestBoundary";
 		let body = build_multipart(boundary, None, "img.png", b"\x89PNG");
@@ -297,20 +299,20 @@ mod tests {
 		assert!(body_str.contains("filename=\"img.png\""));
 	}
 
-	#[test]
+	#[beet::test]
 	fn url_encode_emoji_unicode() {
 		// "👍" is U+1F44D → UTF-8 bytes: F0 9F 91 8D
 		let encoded = url_encode_emoji("👍");
 		assert_eq!(encoded, "%F0%9F%91%8D");
 	}
 
-	#[test]
+	#[beet::test]
 	fn url_encode_emoji_custom() {
 		let encoded = url_encode_emoji("blobcat:123456789");
 		assert_eq!(encoded, "blobcat:123456789");
 	}
 
-	#[test]
+	#[beet::test]
 	fn create_message_reference_serialises() {
 		let reference = CreateMessageReference {
 			message_id: Some(Id::new(12345)),

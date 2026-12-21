@@ -1,73 +1,79 @@
-[workspace.dependencies]
-beet = { path = "../beet", default-features=false }
-# beet = { git = "https://github.com/mrchantey/beet.git", branch = "beet_stack", default-features=false }
-
 [package]
 name = "beet_discord"
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
-
-[lib]
-name = "beet_discord"
-path = "src/lib.rs"
-
-[[example]]
-name = "chatbot"
-path = "examples/chatbot.rs"
-required-features = ["io"]
+description = "Discord as a beet server: messages and commands are requests to a router"
+repository = "https://github.com/mrchantey/beet_discord"
+license = "MIT OR Apache-2.0"
 
 [features]
-default = ["io", "rustls-tls"]
-native-tls = ["beet/native-tls"]
-rustls-tls = ["beet/rustls-tls"]
-## Enable the gateway, HTTP, handlers, and Bevy bot wiring.
-io = [
-    "dep:async-channel",
-    "dep:async-lock",
-    "dep:dotenv",
-    "dep:rand",
-    "dep:tracing-subscriber",
-    "dep:futures-lite",
-    "beet/net",
-    "beet/tungstenite",
-    "beet/ureq",
+default = []
+# This repo's own beet binary: `BeetPlugins` + `DiscordPlugin` + `LaunchPlugin`,
+# so an entry resolves the types defined here. Off by default so a library
+# consumer never links the runner; the `[[bin]]` below requires it, which is
+# what makes a flagless `cargo run` fail with cargo's own guidance.
+cli = [
+	# a source entry compiles into its package record before it loads
+	"beet/compile",
+	"beet/scene",
+	"beet/serde_plain",
+	"beet/markdown",
+	"beet/style",
+	"beet/template",
+	# `<Secrets/>`: the bot token and the model's api key
+	"beet/vault",
+	# `examples/chatbot.bsx`'s thread store
+	"beet/fs",
 ]
-
-# for examples only
-chatbot_deploy = ["beet/deploy","beet/router","beet/lightsail_block"]
-chatbot_aws = ["beet/aws_sdk"]
-
+# `examples/chatbot_deploy.bsx`, the bot as a Lightsail box
+deploy = ["cli", "beet/deploy", "beet/lightsail_block"]
 
 [dependencies]
-# beet = { path = "../beet", default-features=false }
-# beet = { path = "../beet", default-features=false, features = ["net", "json"] }
-beet = { workspace = true, features = [
-	"net",
-	"thread",
+# The local beet checkout, the facade rather than the individual crates so
+# `#[action]`/`#[template]` expansions (which emit `beet::` paths) resolve.
+beet = { path = "../beet", default-features = false, features = [
+	"std",
+	"serde",
 	"json",
+	"rand",
 	"router",
-	"bevy_scene",
-	"infra",
-	"bindings_aws_common"
-]
-}
-twilight-model = { version = "0.17" }
-
-# --- Always compiled (discord_types + events) ---
-serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
-serde_repr = "0.1"
-tracing = "0.1"
-chrono = "0.4"
+	"thread",
+	# the gateway's websocket and the rest api's https
+	"tungstenite",
+	"ureq",
+	"rustls-tls",
+] }
+# the wire types of the gateway and the rest api
+twilight-model = "0.17"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 extend = "1"
-
-# --- IO feature only (discord_io: gateway, http, bot, handlers) ---
-async-channel = { version = "2", optional = true }
-async-lock = { version = "3", optional = true }
-dotenv = { version = "0.15", optional = true }
-rand = { version = "0.8", optional = true }
-tracing-subscriber = { version = "0.3", features = ["env-filter"], optional = true }
-futures-lite = { version = "2", optional = true }
+# the rest client's rate limiter, shared between clones
+async-lock = "3"
+# a backoff's jitter and `examples/command_demo.bsx`'s `roll`
+rand = { version = "0.10", features = ["std", "thread_rng"] }
 
 [dev-dependencies]
-beet = { workspace = true, features = ["testing"] }
+beet = { path = "../beet", default-features = false, features = ["testing"] }
+
+# the beet harness main is `beet::test_main!()` in `lib.rs`
+[lib]
+harness = false
+
+# 💡 Binary
+
+[[bin]]
+name = "beet-discord"
+path = "src/main.rs"
+required-features = ["cli"]
+
+# profiles mirror beet's: fast test builds, lightly optimized dev, optimized deps
+[profile.test]
+opt-level = 0
+
+[profile.dev]
+opt-level = 1
+split-debuginfo = "unpacked"
+
+[profile.dev.package."*"]
+opt-level = 3

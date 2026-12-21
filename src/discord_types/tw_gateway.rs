@@ -17,10 +17,10 @@ use std::time::Instant;
 // (intentionally not re-exported — callers import twilight_model directly)
 // =========================================================================
 
-use twilight_model::gateway::event::GatewayEvent;
-use twilight_model::gateway::event::GatewayEventDeserializer;
 use twilight_model::gateway::CloseCode;
 use twilight_model::gateway::OpCode;
+use twilight_model::gateway::event::GatewayEvent;
+use twilight_model::gateway::event::GatewayEventDeserializer;
 
 // =========================================================================
 // Gateway payload envelope
@@ -96,7 +96,7 @@ mod tests {
 	use twilight_model::gateway::Intents;
 	use twilight_model::gateway::OpCode;
 
-	#[test]
+	#[beet::test]
 	fn gateway_payload_deserializes() {
 		let json = r#"{"op":0,"d":null,"s":1,"t":"READY"}"#;
 		let payload: GatewayPayload = serde_json::from_str(json).unwrap();
@@ -105,7 +105,7 @@ mod tests {
 		assert_eq!(payload.t.as_deref(), Some("READY"));
 	}
 
-	#[test]
+	#[beet::test]
 	fn gateway_payload_hello() {
 		let json =
 			r#"{"op":10,"d":{"heartbeat_interval":41250},"s":null,"t":null}"#;
@@ -113,7 +113,7 @@ mod tests {
 		assert_eq!(payload.op, OpCode::Hello);
 	}
 
-	#[test]
+	#[beet::test]
 	fn close_action_fatal_codes() {
 		assert_eq!(CloseAction::from_code(4004), CloseAction::Fatal);
 		assert_eq!(CloseAction::from_code(4010), CloseAction::Fatal);
@@ -123,13 +123,13 @@ mod tests {
 		assert_eq!(CloseAction::from_code(4014), CloseAction::Fatal);
 	}
 
-	#[test]
+	#[beet::test]
 	fn close_action_reidentify_codes() {
 		assert_eq!(CloseAction::from_code(4007), CloseAction::Reidentify);
 		assert_eq!(CloseAction::from_code(4009), CloseAction::Reidentify);
 	}
 
-	#[test]
+	#[beet::test]
 	fn close_action_resume_codes() {
 		assert_eq!(CloseAction::from_code(4000), CloseAction::Resume);
 		assert_eq!(CloseAction::from_code(4001), CloseAction::Resume);
@@ -139,13 +139,13 @@ mod tests {
 		assert_eq!(CloseAction::from_code(4008), CloseAction::Resume);
 	}
 
-	#[test]
+	#[beet::test]
 	fn close_action_unknown_code_resumes() {
 		assert_eq!(CloseAction::from_code(5000), CloseAction::Resume);
 		assert_eq!(CloseAction::from_code(1001), CloseAction::Resume);
 	}
 
-	#[test]
+	#[beet::test]
 	fn intents_bitflags() {
 		let intents = Intents::GUILDS
 			| Intents::GUILD_MEMBERS
@@ -365,14 +365,14 @@ pub fn parse_gateway_event(json: &str) -> Result<GatewayEvent, String> {
 mod tests_session {
 	use super::*;
 
-	#[test]
+	#[beet::test]
 	fn session_new_and_getters() {
 		let session = Session::new(42, "my-session-id".to_owned());
 		assert_eq!(session.id(), "my-session-id");
 		assert_eq!(session.sequence(), 42);
 	}
 
-	#[test]
+	#[beet::test]
 	fn session_set_sequence() {
 		let mut session = Session::new(1, String::new());
 		let old = session.set_sequence(2);
@@ -384,7 +384,7 @@ mod tests_session {
 		assert_eq!(session.sequence(), 10);
 	}
 
-	#[test]
+	#[beet::test]
 	fn session_serde_roundtrip() {
 		let session = Session::new(100, "abc123".to_owned());
 		let json = serde_json::to_string(&session).unwrap();
@@ -397,7 +397,7 @@ mod tests_session {
 mod tests_latency {
 	use super::*;
 
-	#[test]
+	#[beet::test]
 	fn latency_new_defaults() {
 		let latency = Latency::new();
 		assert_eq!(latency.periods(), 0);
@@ -407,7 +407,7 @@ mod tests_latency {
 		assert!(latency.recent().is_empty());
 	}
 
-	#[test]
+	#[beet::test]
 	fn latency_record_period() {
 		let mut latency = Latency::new();
 
@@ -423,7 +423,7 @@ mod tests_latency {
 		assert!(latency.average().is_some());
 	}
 
-	#[test]
+	#[beet::test]
 	fn latency_recent_ordering() {
 		let mut latency = Latency::new();
 
@@ -437,7 +437,7 @@ mod tests_latency {
 		assert_eq!(latency.recent().len(), 3);
 	}
 
-	#[test]
+	#[beet::test]
 	#[should_panic(expected = "period has not begun")]
 	fn latency_record_received_without_sent() {
 		let mut latency = Latency::new();
@@ -449,7 +449,7 @@ mod tests_latency {
 mod tests_parse {
 	use super::*;
 
-	#[test]
+	#[beet::test]
 	fn parse_hello_event() {
 		let json =
 			r#"{"op":10,"d":{"heartbeat_interval":41250},"s":null,"t":null}"#;
@@ -462,34 +462,34 @@ mod tests_parse {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_heartbeat_ack_event() {
 		let json = r#"{"op":11,"d":null,"s":null,"t":null}"#;
 		let event = parse_gateway_event(json).unwrap();
 		assert!(matches!(event, GatewayEvent::HeartbeatAck));
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_reconnect_event() {
 		let json = r#"{"op":7,"d":null,"s":null,"t":null}"#;
 		let event = parse_gateway_event(json).unwrap();
 		assert!(matches!(event, GatewayEvent::Reconnect));
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_invalid_session_event() {
 		let json = r#"{"op":9,"d":false,"s":null,"t":null}"#;
 		let event = parse_gateway_event(json).unwrap();
 		assert!(matches!(event, GatewayEvent::InvalidateSession(false)));
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_invalid_json_fails() {
 		let result = parse_gateway_event("not json at all");
 		assert!(result.is_err());
 	}
 
-	#[test]
+	#[beet::test]
 	fn parse_missing_opcode_fails() {
 		let json = r#"{"d":null,"s":null,"t":null}"#;
 		let result = parse_gateway_event(json);

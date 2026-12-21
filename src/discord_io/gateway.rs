@@ -15,12 +15,13 @@ use std::sync::Arc;
 use std::time::Duration;
 use std::time::Instant;
 
-use async_channel::Receiver;
-use async_channel::Sender;
-use async_channel::bounded;
 use async_lock::Mutex;
 use beet::core::async_ext;
 use beet::core::time_ext;
+use beet::exports::async_channel::Receiver;
+use beet::exports::async_channel::Sender;
+use beet::exports::async_channel::bounded;
+use beet::exports::futures_lite;
 use beet::net::prelude::StreamExt;
 use beet::net::prelude::sockets::CloseFrame;
 use beet::net::prelude::sockets::Message;
@@ -28,13 +29,13 @@ use beet::net::prelude::sockets::Socket;
 use beet::net::prelude::sockets::SocketRead;
 use beet::net::prelude::sockets::SocketWrite;
 use beet::prelude::BevyError;
+use beet::prelude::debug;
+use beet::prelude::error;
+use beet::prelude::info;
+use beet::prelude::warn;
 
-use futures_lite::future::race;
+use beet::exports::futures_lite::future::race;
 use serde_json::json;
-use tracing::debug;
-use tracing::error;
-use tracing::info;
-use tracing::warn;
 
 use crate::prelude::*;
 use twilight_model::gateway::Intents;

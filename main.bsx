@@ -1,0 +1,14 @@
+<!--
+beet_discord's entry: `just cli` discovers it, builds it, and the root's
+`CallOnReady` calls it with the process request, dispatching down into the
+router. The bots themselves are the examples, each an entry of its own:
+
+    just cli --entry=examples/command_demo.bsx
+    just cli --entry=examples/chatbot.bsx
+    just cli --entry=examples/http_api.bsx guild-info --id=<guild id>
+-->
+<CliServer {CallOnReady}>
+<Router {(RequestLogger, HelpHandler)}>
+	<RequireCfg cfg="feature:cli"/>
+</Router>
+</CliServer>

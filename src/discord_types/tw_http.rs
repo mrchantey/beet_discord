@@ -146,7 +146,7 @@ mod tests {
 	use super::MessageApiErrorEmbedField;
 	use super::RatelimitedApiError;
 
-	#[test]
+	#[beet::test]
 	fn general_api_error_roundtrip() {
 		let expected = GeneralApiError {
 			code: 10001,
@@ -164,7 +164,7 @@ mod tests {
 		assert_eq!(expected, from_raw);
 	}
 
-	#[test]
+	#[beet::test]
 	fn general_api_error_display() {
 		let error = GeneralApiError {
 			code: 10001,
@@ -173,7 +173,7 @@ mod tests {
 		assert_eq!(error.to_string(), "Error code 10001: Unknown account");
 	}
 
-	#[test]
+	#[beet::test]
 	fn api_error_general_variant() {
 		let raw = r#"{"code":10001,"message":"Unknown account"}"#;
 		let error: ApiError = serde_json::from_str(raw).unwrap();
@@ -190,7 +190,7 @@ mod tests {
 		assert_eq!(error, round_tripped);
 	}
 
-	#[test]
+	#[beet::test]
 	fn api_error_message_variant() {
 		let expected = ApiError::Message(MessageApiError {
 			embed: Some(vec![
@@ -209,7 +209,7 @@ mod tests {
 		assert_eq!(expected, from_raw);
 	}
 
-	#[test]
+	#[beet::test]
 	fn message_api_error_display() {
 		let error = MessageApiError {
 			embed: Some(vec![
@@ -224,7 +224,7 @@ mod tests {
 		assert!(display.contains("timestamp"));
 	}
 
-	#[test]
+	#[beet::test]
 	fn ratelimited_api_error_roundtrip() {
 		let expected = RatelimitedApiError {
 			global: true,
@@ -243,7 +243,7 @@ mod tests {
 		assert_eq!(expected, from_raw);
 	}
 
-	#[test]
+	#[beet::test]
 	fn ratelimited_api_error_display() {
 		let error = RatelimitedApiError {
 			global: true,
@@ -267,7 +267,7 @@ mod tests {
 	/// higher priority for untagged deserialization.
 	///
 	/// [#1302]: https://github.com/twilight-rs/twilight/issues/1302
-	#[test]
+	#[beet::test]
 	fn api_error_variant_ratelimited() {
 		let raw = r#"{"global":false,"message":"You are being rate limited.","retry_after":0.362}"#;
 		let error: ApiError = serde_json::from_str(raw).unwrap();
@@ -286,7 +286,7 @@ mod tests {
 		assert_eq!(expected, round_tripped);
 	}
 
-	#[test]
+	#[beet::test]
 	fn embed_field_serde() {
 		let fields = MessageApiErrorEmbedField::Fields;
 		let json = serde_json::to_string(&fields).unwrap();

@@ -24,8 +24,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 use std::time::Instant;
-use tracing::debug;
-use tracing::warn;
 use twilight_model::channel::message::Message;
 use twilight_model::id::Id;
 use twilight_model::id::marker::ChannelMarker;
@@ -194,8 +192,8 @@ impl std::fmt::Display for HttpError {
 
 impl std::error::Error for HttpError {}
 
-impl From<JsonError> for HttpError {
-	fn from(e: JsonError) -> Self { HttpError::Serde(e.0) }
+impl From<DiscordJsonError> for HttpError {
+	fn from(e: DiscordJsonError) -> Self { HttpError::Serde(e.0) }
 }
 
 
@@ -203,31 +201,101 @@ impl From<JsonError> for HttpError {
 // DiscordHttpClient
 // ---------------------------------------------------------------------------
 
-/// A thin, rate-limit–aware HTTP client for the Discord REST API.
+/// A rate-limit aware client of the Discord rest api, authenticating as
+/// the bot whose token is the secret named [`token`](Self::token).
 ///
-/// Cheap to clone (internals are behind `Arc`).
+/// Declared on an entity, every route beneath reaches it through
+/// [`Self::of`], which reads the token when the client is first used:
 ///
-/// ## Usage
-///
-/// All API calls go through [`send`](Self::send):
-///
-/// ```ignore
-/// let msg = CreateMessage::new(channel_id).content("Hello!");
-/// let created: Message = http.send(msg).await?;
+/// ```bsx
+/// <CliServer {(CallOnReady, DiscordHttpClient{token:"DISCORD_TOKEN"})}>
+/// 	<Router><GuildInfo/></Router>
+/// </CliServer>
 /// ```
-#[derive(Clone, Component, Get)]
+///
+/// A [`DiscordServer`] requires one, its gateway logging in with the same
+/// token. Cheap to clone, its rate limits shared between clones.
+#[derive(Clone, Component, Reflect)]
+#[reflect(Component, Default)]
 pub struct DiscordHttpClient {
-	token: String,
+	/// The secret holding the bot's token, `DISCORD_TOKEN` by default.
+	pub token: SmolStr,
+	/// The token, once read.
+	#[reflect(ignore)]
+	auth: Option<SecretValue>,
+	#[reflect(ignore)]
 	limiter: Arc<Mutex<RateLimiter>>,
 }
 
+impl Default for DiscordHttpClient {
+	fn default() -> Self { Self::new("DISCORD_TOKEN") }
+}
+
 impl DiscordHttpClient {
-	/// Create a new client with the given bot token.
-	pub fn new(token: impl Into<String>) -> Self {
+	/// A client whose token is the secret named `token`, read when it is
+	/// first used ([`Self::of`]).
+	pub fn new(token: impl Into<SmolStr>) -> Self {
 		Self {
 			token: token.into(),
+			auth: None,
 			limiter: Arc::new(Mutex::new(RateLimiter::new())),
 		}
+	}
+
+	/// A client authenticating with `token` itself.
+	pub fn with_auth(mut self, token: SecretValue) -> Self {
+		self.auth = Some(token);
+		self
+	}
+
+	/// The client nearest `caller`, its token the record named by
+	/// [`token`](Self::token) in `caller`'s nearest [`SecretStore`], else
+	/// the launch's environment ([`StoredSecret::nearest`]).
+	///
+	/// ## Errors
+	///
+	/// Errors when no ancestor declares a client, or its token is unset.
+	pub async fn of(caller: &AsyncEntity) -> Result<Self> {
+		let client =
+			caller
+				.get_in_ancestors_cloned::<Self>()
+				.await
+				.map_err(|_| {
+					bevyhow!(
+						"no DiscordHttpClient above this route: declare one, ie \
+					 `{{DiscordHttpClient{{token:\"DISCORD_TOKEN\"}}}}`, or a \
+					 DiscordServer"
+					)
+				})?;
+		if client.auth.is_some() {
+			return Ok(client);
+		}
+		let label = client.token.clone();
+		let secret = caller
+			.with_world(move |world, entity| {
+				StoredSecret::nearest(world, entity, &label)
+			})
+			.await?;
+		match secret.get().await? {
+			Some(token) => Ok(client.with_auth(token)),
+			None => bevybail!("no bot token in {}", secret.describe()),
+		}
+	}
+
+	/// The token, once read.
+	///
+	/// ## Errors
+	///
+	/// Errors for a client whose token was never read, one not reached
+	/// through [`Self::of`].
+	pub fn auth(&self) -> Result<&SecretValue> {
+		self.auth.as_ref().ok_or_else(|| {
+			bevyhow!(
+				"the DiscordHttpClient's `{}` was never read: reach the client \
+				 through `DiscordHttpClient::of`",
+				self.token
+			)
+		})
 	}
 
 	// ------------------------------------------------------------------
@@ -321,12 +389,19 @@ impl DiscordHttpClient {
 	// Internal: build a beet Request with auth + user-agent
 	// ------------------------------------------------------------------
 
-	fn build_base_request(&self, method: HttpMethod, url: &str) -> Request {
+	fn build_base_request(
+		&self,
+		method: HttpMethod,
+		url: &str,
+	) -> Result<Request, HttpError> {
+		let auth = self
+			.auth()
+			.map_err(|err| HttpError::Transport(err.to_string()))?;
 		let mut req = Request::new(method, url);
 		req.headers
-			.set_raw("authorization", format!("Bot {}", self.token));
+			.set_raw("authorization", format!("Bot {}", auth.expose()));
 		req.headers.set_raw("user-agent", USER_AGENT);
-		req
+		Ok(req)
 	}
 
 	// ------------------------------------------------------------------
@@ -363,14 +438,16 @@ impl DiscordHttpClient {
 				format!("{}/{}", BASE_URL, req.path.trim_start_matches('/'));
 
 			let http_req = match &req.body {
-				RequestBody::None => self.build_base_request(req.method, &url),
+				RequestBody::None => {
+					self.build_base_request(req.method, &url)?
+				}
 				RequestBody::Json(value) => {
-					let base = self.build_base_request(req.method, &url);
+					let base = self.build_base_request(req.method, &url)?;
 					base.with_json_body(value)
 						.map_err(|e| HttpError::Serde(e.to_string()))?
 				}
 				RequestBody::Raw { content_type, data } => {
-					let mut base = self.build_base_request(req.method, &url);
+					let mut base = self.build_base_request(req.method, &url)?;
 					base.headers.set_raw("content-type", content_type);
 					base.with_body(data.clone())
 				}
@@ -440,7 +517,7 @@ impl DiscordHttpClient {
 impl std::fmt::Debug for DiscordHttpClient {
 	fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		f.debug_struct("DiscordHttpClient")
-			.field("token", &"<redacted>")
+			.field("token", &self.token)
 			.finish()
 	}
 }

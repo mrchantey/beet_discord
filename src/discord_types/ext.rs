@@ -15,6 +15,7 @@ use twilight_model::application::command::CommandOption;
 use twilight_model::application::command::CommandOptionChoice;
 use twilight_model::application::command::CommandOptionType;
 use twilight_model::application::command::CommandType;
+use twilight_model::channel::message::MessageFlags;
 use twilight_model::channel::message::component::ActionRow;
 use twilight_model::channel::message::component::Button;
 use twilight_model::channel::message::component::ButtonStyle;
@@ -30,14 +31,13 @@ use twilight_model::channel::message::embed::EmbedField;
 use twilight_model::channel::message::embed::EmbedFooter;
 use twilight_model::channel::message::embed::EmbedImage;
 use twilight_model::channel::message::embed::EmbedThumbnail;
-use twilight_model::channel::message::MessageFlags;
 use twilight_model::guild::Guild;
 use twilight_model::http::interaction::InteractionResponse;
 use twilight_model::http::interaction::InteractionResponseData;
 use twilight_model::http::interaction::InteractionResponseType;
+use twilight_model::id::Id;
 use twilight_model::id::marker::CommandMarker;
 use twilight_model::id::marker::UserMarker;
-use twilight_model::id::Id;
 use twilight_model::user::CurrentUser;
 use twilight_model::user::User;
 use twilight_model::util::ImageHash;
@@ -655,7 +655,7 @@ mod tests {
 		.expect("valid user JSON")
 	}
 
-	#[test]
+	#[beet::test]
 	fn user_tag_with_discriminator() {
 		let user: User = serde_json::from_value(serde_json::json!({
 			"id": "789",
@@ -668,7 +668,7 @@ mod tests {
 		assert_eq!(user.tag(), "alice#0001");
 	}
 
-	#[test]
+	#[beet::test]
 	fn user_tag_new_system() {
 		let user: User = serde_json::from_value(serde_json::json!({
 			"id": "789",
@@ -681,13 +681,13 @@ mod tests {
 		assert_eq!(user.tag(), "alice");
 	}
 
-	#[test]
+	#[beet::test]
 	fn user_avatar_url_none_when_no_avatar() {
 		let user = make_test_user();
 		assert!(user.avatar_url().is_none());
 	}
 
-	#[test]
+	#[beet::test]
 	fn user_avatar_url_present() {
 		let user: User = serde_json::from_value(serde_json::json!({
 			"id": "789",
@@ -702,7 +702,7 @@ mod tests {
 		assert!(url.starts_with("https://cdn.discordapp.com/avatars/"));
 	}
 
-	#[test]
+	#[beet::test]
 	fn guild_created_at_ms() {
 		let guild_id = Id::<GuildMarker>::new(175928847299117063);
 		let expected = (175928847299117063u64 >> 22) + 1_420_070_400_000;
@@ -711,7 +711,7 @@ mod tests {
 		assert_eq!(ms, expected);
 	}
 
-	#[test]
+	#[beet::test]
 	fn message_snowflake_timestamp() {
 		let msg_id = Id::<MessageMarker>::new(175928847299117063);
 		let expected = (175928847299117063u64 >> 22) + 1_420_070_400_000;
@@ -720,13 +720,13 @@ mod tests {
 		assert_eq!(ms, expected);
 	}
 
-	#[test]
+	#[beet::test]
 	fn id_ext_value() {
 		let id = Id::<GuildMarker>::new(12345);
 		assert_eq!(id.value(), 12345);
 	}
 
-	#[test]
+	#[beet::test]
 	fn current_user_tag_with_discriminator() {
 		let user: CurrentUser = serde_json::from_value(serde_json::json!({
 			"id": "1",
@@ -741,7 +741,7 @@ mod tests {
 		assert_eq!(user.tag(), "bot#0042");
 	}
 
-	#[test]
+	#[beet::test]
 	fn current_user_tag_new_system() {
 		let user: CurrentUser = serde_json::from_value(serde_json::json!({
 			"id": "1",
@@ -756,7 +756,7 @@ mod tests {
 		assert_eq!(user.tag(), "coolbot");
 	}
 
-	#[test]
+	#[beet::test]
 	fn current_user_avatar_url_none_when_no_avatar() {
 		let user: CurrentUser = serde_json::from_value(serde_json::json!({
 			"id": "1",
@@ -773,7 +773,7 @@ mod tests {
 
 	// -- CommandExt ---------------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn command_ext_chat_input() {
 		let cmd = Command::chat_input("ping", "Check bot latency");
 		assert_eq!(cmd.name, "ping");
@@ -782,7 +782,7 @@ mod tests {
 		assert!(cmd.options.is_empty());
 	}
 
-	#[test]
+	#[beet::test]
 	fn command_ext_with_option() {
 		let cmd = Command::chat_input("roll", "Roll a dice")
 			.with_simple_option(
@@ -800,7 +800,7 @@ mod tests {
 
 	// -- EmbedExt -----------------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn embed_ext_basic() {
 		let embed = Embed::new()
 			.with_title("Test Title")
@@ -815,7 +815,7 @@ mod tests {
 		assert_eq!(embed.footer.unwrap().text, "Footer text");
 	}
 
-	#[test]
+	#[beet::test]
 	fn embed_ext_with_fields() {
 		let embed = Embed::new()
 			.with_field("Name1", "Value1", true)
@@ -830,7 +830,7 @@ mod tests {
 
 	// -- InteractionResponseExt ---------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn interaction_response_text() {
 		let resp = InteractionResponse::text("hello");
 		assert!(matches!(
@@ -843,14 +843,14 @@ mod tests {
 		);
 	}
 
-	#[test]
+	#[beet::test]
 	fn interaction_response_pong() {
 		let resp = InteractionResponse::pong();
 		assert!(matches!(resp.kind, InteractionResponseType::Pong));
 		assert!(resp.data.is_none());
 	}
 
-	#[test]
+	#[beet::test]
 	fn interaction_response_defer() {
 		let resp = InteractionResponse::defer();
 		assert!(matches!(
@@ -859,7 +859,7 @@ mod tests {
 		));
 	}
 
-	#[test]
+	#[beet::test]
 	fn interaction_response_data_ext() {
 		let data = InteractionResponseData::default()
 			.with_content("hi")
@@ -871,7 +871,7 @@ mod tests {
 
 	// -- Component helpers --------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn action_row_wraps_components() {
 		let row = action_row(vec![button(1, "Click", "btn_click")]);
 		match row {
@@ -880,7 +880,7 @@ mod tests {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn button_creates_correct_component() {
 		let btn = button(3, "OK", "btn_ok");
 		match btn {
@@ -893,7 +893,7 @@ mod tests {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn link_button_has_url_and_no_custom_id() {
 		let btn = link_button("Visit", "https://example.com");
 		match btn {
@@ -906,7 +906,7 @@ mod tests {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn text_input_creates_correct_component() {
 		let ti = text_input("my_input", "Enter text", 2, true);
 		match ti {

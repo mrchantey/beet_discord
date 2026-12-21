@@ -106,7 +106,7 @@ impl CreateMessage {
 impl IntoDiscordRequest for CreateMessage {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("channels/{}/messages", self.channel_id);
 		let route_key = format!("POST /channels/{}/messages", self.channel_id);
 		Ok(DiscordRequest {
@@ -117,7 +117,7 @@ impl IntoDiscordRequest for CreateMessage {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -162,7 +162,7 @@ impl CreateMessageWithFile {
 impl IntoDiscordRequest for CreateMessageWithFile {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("channels/{}/messages", self.channel_id);
 		let route_key = format!("POST /channels/{}/messages", self.channel_id);
 		let boundary = generate_boundary();
@@ -182,7 +182,7 @@ impl IntoDiscordRequest for CreateMessageWithFile {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -244,7 +244,7 @@ impl GetChannelMessages {
 impl IntoDiscordRequest for GetChannelMessages {
 	type Output = Vec<Message>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let mut query_parts = Vec::new();
 		if let Some(limit) = self.limit {
 			query_parts.push(format!("limit={}", limit));
@@ -273,7 +273,7 @@ impl IntoDiscordRequest for GetChannelMessages {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Vec<Message>, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Vec<Message>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -306,7 +306,7 @@ impl GetMessage {
 impl IntoDiscordRequest for GetMessage {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"channels/{}/messages/{}",
 			self.channel_id, self.message_id
@@ -320,7 +320,7 @@ impl IntoDiscordRequest for GetMessage {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -353,7 +353,7 @@ impl DeleteMessage {
 impl IntoDiscordRequest for DeleteMessage {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"channels/{}/messages/{}",
 			self.channel_id, self.message_id
@@ -368,7 +368,7 @@ impl IntoDiscordRequest for DeleteMessage {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -432,7 +432,7 @@ impl EditMessage {
 impl IntoDiscordRequest for EditMessage {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"channels/{}/messages/{}",
 			self.channel_id, self.message_id
@@ -446,7 +446,7 @@ impl IntoDiscordRequest for EditMessage {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -474,7 +474,7 @@ impl GetChannel {
 impl IntoDiscordRequest for GetChannel {
 	type Output = Channel;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("channels/{}", self.channel_id);
 		let route_key = format!("GET /channels/{}", self.channel_id);
 		Ok(DiscordRequest {
@@ -485,7 +485,7 @@ impl IntoDiscordRequest for GetChannel {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Channel, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Channel, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -509,7 +509,7 @@ impl CreateTypingTrigger {
 impl IntoDiscordRequest for CreateTypingTrigger {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("channels/{}/typing", self.channel_id);
 		let route_key = format!("POST /channels/{}/typing", self.channel_id);
 		Ok(DiscordRequest {
@@ -520,7 +520,7 @@ impl IntoDiscordRequest for CreateTypingTrigger {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -544,7 +544,7 @@ impl GetPins {
 impl IntoDiscordRequest for GetPins {
 	type Output = Vec<Message>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("channels/{}/pins", self.channel_id);
 		let route_key = format!("GET /channels/{}/pins", self.channel_id);
 		Ok(DiscordRequest {
@@ -555,7 +555,7 @@ impl IntoDiscordRequest for GetPins {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Vec<Message>, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Vec<Message>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -588,7 +588,7 @@ impl CreatePin {
 impl IntoDiscordRequest for CreatePin {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path =
 			format!("channels/{}/pins/{}", self.channel_id, self.message_id);
 		let route_key = format!("PUT /channels/{}/pins", self.channel_id);
@@ -600,7 +600,7 @@ impl IntoDiscordRequest for CreatePin {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -633,7 +633,7 @@ impl DeletePin {
 impl IntoDiscordRequest for DeletePin {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path =
 			format!("channels/{}/pins/{}", self.channel_id, self.message_id);
 		let route_key = format!("DELETE /channels/{}/pins", self.channel_id);
@@ -645,7 +645,7 @@ impl IntoDiscordRequest for DeletePin {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -686,7 +686,7 @@ impl GetGuild {
 impl IntoDiscordRequest for GetGuild {
 	type Output = Guild;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = if self.with_counts {
 			format!("guilds/{}?with_counts=true", self.guild_id)
 		} else {
@@ -701,7 +701,7 @@ impl IntoDiscordRequest for GetGuild {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Guild, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Guild, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -727,7 +727,7 @@ impl GetGuildChannels {
 impl IntoDiscordRequest for GetGuildChannels {
 	type Output = Vec<Channel>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("guilds/{}/channels", self.guild_id);
 		let route_key = format!("GET /guilds/{}/channels", self.guild_id);
 		Ok(DiscordRequest {
@@ -738,7 +738,7 @@ impl IntoDiscordRequest for GetGuildChannels {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Vec<Channel>, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Vec<Channel>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -794,7 +794,7 @@ impl Default for GetCurrentUserGuilds {
 impl IntoDiscordRequest for GetCurrentUserGuilds {
 	type Output = Vec<CurrentUserGuild>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let mut query_parts = Vec::new();
 		if let Some(limit) = self.limit {
 			query_parts.push(format!("limit={}", limit));
@@ -822,7 +822,7 @@ impl IntoDiscordRequest for GetCurrentUserGuilds {
 
 	fn parse_response(
 		bytes: &[u8],
-	) -> Result<Vec<CurrentUserGuild>, JsonError> {
+	) -> Result<Vec<CurrentUserGuild>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -844,7 +844,7 @@ pub struct GetCurrentUser;
 impl IntoDiscordRequest for GetCurrentUser {
 	type Output = CurrentUser;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		Ok(DiscordRequest {
 			method: HttpMethod::Get,
 			path: "users/@me".to_string(),
@@ -853,7 +853,7 @@ impl IntoDiscordRequest for GetCurrentUser {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<CurrentUser, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<CurrentUser, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -897,7 +897,7 @@ impl CreateInteractionResponse {
 impl IntoDiscordRequest for CreateInteractionResponse {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"interactions/{}/{}/callback",
 			self.interaction_id, self.interaction_token
@@ -905,7 +905,7 @@ impl IntoDiscordRequest for CreateInteractionResponse {
 		let route_key = "POST /interactions/callback".to_string();
 		let body = serde_json::to_value(&self.response)
 			.map(RequestBody::Json)
-			.map_err(|e| JsonError(e.to_string()))?;
+			.map_err(|e| DiscordJsonError(e.to_string()))?;
 		Ok(DiscordRequest {
 			method: HttpMethod::Post,
 			path,
@@ -914,7 +914,7 @@ impl IntoDiscordRequest for CreateInteractionResponse {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -976,7 +976,7 @@ impl EditOriginalInteractionResponse {
 impl IntoDiscordRequest for EditOriginalInteractionResponse {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"webhooks/{}/{}/messages/@original",
 			self.application_id, self.interaction_token
@@ -991,7 +991,7 @@ impl IntoDiscordRequest for EditOriginalInteractionResponse {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -1030,13 +1030,13 @@ impl SetGlobalCommands {
 impl IntoDiscordRequest for SetGlobalCommands {
 	type Output = Vec<ApplicationCommand>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("applications/{}/commands", self.application_id);
 		let route_key =
 			format!("PUT /applications/{}/commands", self.application_id);
 		let body = serde_json::to_value(&self.commands)
 			.map(RequestBody::Json)
-			.map_err(|e| JsonError(e.to_string()))?;
+			.map_err(|e| DiscordJsonError(e.to_string()))?;
 		Ok(DiscordRequest {
 			method: HttpMethod::Put,
 			path,
@@ -1047,7 +1047,7 @@ impl IntoDiscordRequest for SetGlobalCommands {
 
 	fn parse_response(
 		bytes: &[u8],
-	) -> Result<Vec<ApplicationCommand>, JsonError> {
+	) -> Result<Vec<ApplicationCommand>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -1085,7 +1085,7 @@ impl SetGuildCommands {
 impl IntoDiscordRequest for SetGuildCommands {
 	type Output = Vec<ApplicationCommand>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/guilds/{}/commands",
 			self.application_id, self.guild_id
@@ -1096,7 +1096,7 @@ impl IntoDiscordRequest for SetGuildCommands {
 		);
 		let body = serde_json::to_value(&self.commands)
 			.map(RequestBody::Json)
-			.map_err(|e| JsonError(e.to_string()))?;
+			.map_err(|e| DiscordJsonError(e.to_string()))?;
 		Ok(DiscordRequest {
 			method: HttpMethod::Put,
 			path,
@@ -1107,7 +1107,7 @@ impl IntoDiscordRequest for SetGuildCommands {
 
 	fn parse_response(
 		bytes: &[u8],
-	) -> Result<Vec<ApplicationCommand>, JsonError> {
+	) -> Result<Vec<ApplicationCommand>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -1151,7 +1151,7 @@ impl CreateReaction {
 impl IntoDiscordRequest for CreateReaction {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let encoded = url_encode_emoji(&self.emoji);
 		let path = format!(
 			"channels/{}/messages/{}/reactions/{}/@me",
@@ -1167,7 +1167,7 @@ impl IntoDiscordRequest for CreateReaction {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -1203,7 +1203,7 @@ impl DeleteOwnReaction {
 impl IntoDiscordRequest for DeleteOwnReaction {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let encoded = url_encode_emoji(&self.emoji);
 		let path = format!(
 			"channels/{}/messages/{}/reactions/{}/@me",
@@ -1219,7 +1219,7 @@ impl IntoDiscordRequest for DeleteOwnReaction {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -1252,7 +1252,7 @@ impl DeleteAllReactions {
 impl IntoDiscordRequest for DeleteAllReactions {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"channels/{}/messages/{}/reactions",
 			self.channel_id, self.message_id
@@ -1267,7 +1267,7 @@ impl IntoDiscordRequest for DeleteAllReactions {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -1282,7 +1282,7 @@ mod tests {
 
 	// ---- CreateMessage ---------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn create_message_builder() {
 		let msg = CreateMessage::new(Id::new(100))
 			.content("hello")
@@ -1294,7 +1294,7 @@ mod tests {
 		assert_eq!(reference.message_id.map(|id| id.get()), Some(12345));
 	}
 
-	#[test]
+	#[beet::test]
 	fn create_message_serializes_without_channel_id() {
 		let msg = CreateMessage::new(Id::new(999)).content("test");
 		let json = serde_json::to_string(&msg).unwrap();
@@ -1308,7 +1308,7 @@ mod tests {
 		assert!(!json.contains("flags"));
 	}
 
-	#[test]
+	#[beet::test]
 	fn create_message_into_request() {
 		let msg = CreateMessage::new(Id::new(42)).content("hi");
 		let req = msg.into_discord_request().unwrap();
@@ -1320,7 +1320,7 @@ mod tests {
 
 	// ---- CreateMessageWithFile -------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn create_message_with_file_into_request() {
 		let req = CreateMessageWithFile::new(
 			Id::new(42),
@@ -1346,7 +1346,7 @@ mod tests {
 
 	// ---- GetChannelMessages ----------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn get_channel_messages_with_pagination() {
 		let req = GetChannelMessages::new(Id::new(1))
 			.limit(50)
@@ -1360,7 +1360,7 @@ mod tests {
 		assert!(matches!(req.body, RequestBody::None));
 	}
 
-	#[test]
+	#[beet::test]
 	fn get_channel_messages_no_params() {
 		let req = GetChannelMessages::new(Id::new(1))
 			.into_discord_request()
@@ -1370,7 +1370,7 @@ mod tests {
 
 	// ---- DeleteMessage ---------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn delete_message_into_request() {
 		let req = DeleteMessage::new(Id::new(10), Id::new(20))
 			.into_discord_request()
@@ -1381,7 +1381,7 @@ mod tests {
 
 	// ---- EditMessage -----------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn edit_message_into_request() {
 		let req = EditMessage::new(Id::new(10), Id::new(20))
 			.content("updated")
@@ -1402,7 +1402,7 @@ mod tests {
 
 	// ---- GetChannel ------------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn get_channel_into_request() {
 		let req = GetChannel::new(Id::new(5)).into_discord_request().unwrap();
 		assert!(matches!(req.method, HttpMethod::Get));
@@ -1411,7 +1411,7 @@ mod tests {
 
 	// ---- CreateTypingTrigger ---------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn typing_trigger_into_request() {
 		let req = CreateTypingTrigger::new(Id::new(7))
 			.into_discord_request()
@@ -1422,13 +1422,13 @@ mod tests {
 
 	// ---- GetGuild --------------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn get_guild_defaults_with_counts() {
 		let req = GetGuild::new(Id::new(3)).into_discord_request().unwrap();
 		assert!(req.path.contains("with_counts=true"));
 	}
 
-	#[test]
+	#[beet::test]
 	fn get_guild_without_counts() {
 		let req = GetGuild::new(Id::new(3))
 			.with_counts(false)
@@ -1439,7 +1439,7 @@ mod tests {
 
 	// ---- GetGuildChannels ------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn get_guild_channels_into_request() {
 		let req = GetGuildChannels::new(Id::new(3))
 			.into_discord_request()
@@ -1449,13 +1449,13 @@ mod tests {
 
 	// ---- GetCurrentUserGuilds --------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn get_current_user_guilds_no_params() {
 		let req = GetCurrentUserGuilds::new().into_discord_request().unwrap();
 		assert_eq!(req.path, "users/@me/guilds");
 	}
 
-	#[test]
+	#[beet::test]
 	fn get_current_user_guilds_with_limit() {
 		let req = GetCurrentUserGuilds::new()
 			.limit(50)
@@ -1466,7 +1466,7 @@ mod tests {
 
 	// ---- GetCurrentUser --------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn get_current_user_into_request() {
 		let req = GetCurrentUser.into_discord_request().unwrap();
 		assert_eq!(req.path, "users/@me");
@@ -1474,7 +1474,7 @@ mod tests {
 
 	// ---- CreateInteractionResponse ---------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn create_interaction_response_into_request() {
 		let resp = InteractionResponse::pong();
 		let req = CreateInteractionResponse::new(Id::new(1), "token123", resp)
@@ -1486,7 +1486,7 @@ mod tests {
 
 	// ---- SetGlobalCommands -----------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn set_global_commands_into_request() {
 		let req = SetGlobalCommands::new(Id::new(1), vec![])
 			.into_discord_request()
@@ -1497,7 +1497,7 @@ mod tests {
 
 	// ---- SetGuildCommands ------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn set_guild_commands_into_request() {
 		let req = SetGuildCommands::new(Id::new(1), Id::new(2), vec![])
 			.into_discord_request()
@@ -1508,7 +1508,7 @@ mod tests {
 
 	// ---- CreateReaction --------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn create_reaction_unicode() {
 		let req = CreateReaction::new(Id::new(1), Id::new(2), "👍")
 			.into_discord_request()
@@ -1518,7 +1518,7 @@ mod tests {
 		assert!(req.path.ends_with("/@me"));
 	}
 
-	#[test]
+	#[beet::test]
 	fn create_reaction_custom() {
 		let req = CreateReaction::new(Id::new(1), Id::new(2), "blob:12345")
 			.into_discord_request()
@@ -1528,7 +1528,7 @@ mod tests {
 
 	// ---- DeleteAllReactions ----------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn delete_all_reactions_into_request() {
 		let req = DeleteAllReactions::new(Id::new(1), Id::new(2))
 			.into_discord_request()
@@ -1539,14 +1539,14 @@ mod tests {
 
 	// ---- Pins ------------------------------------------------------------
 
-	#[test]
+	#[beet::test]
 	fn get_pins_into_request() {
 		let req = GetPins::new(Id::new(42)).into_discord_request().unwrap();
 		assert!(matches!(req.method, HttpMethod::Get));
 		assert_eq!(req.path, "channels/42/pins");
 	}
 
-	#[test]
+	#[beet::test]
 	fn create_pin_into_request() {
 		let req = CreatePin::new(Id::new(1), Id::new(2))
 			.into_discord_request()
@@ -1555,7 +1555,7 @@ mod tests {
 		assert_eq!(req.path, "channels/1/pins/2");
 	}
 
-	#[test]
+	#[beet::test]
 	fn delete_pin_into_request() {
 		let req = DeletePin::new(Id::new(1), Id::new(2))
 			.into_discord_request()

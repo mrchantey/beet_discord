@@ -46,7 +46,7 @@ impl GetOriginalInteractionResponse {
 impl IntoDiscordRequest for GetOriginalInteractionResponse {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"webhooks/{}/{}/messages/@original",
 			self.application_id, self.interaction_token
@@ -61,7 +61,7 @@ impl IntoDiscordRequest for GetOriginalInteractionResponse {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -90,7 +90,7 @@ impl DeleteOriginalInteractionResponse {
 impl IntoDiscordRequest for DeleteOriginalInteractionResponse {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"webhooks/{}/{}/messages/@original",
 			self.application_id, self.interaction_token
@@ -105,7 +105,7 @@ impl IntoDiscordRequest for DeleteOriginalInteractionResponse {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -172,7 +172,7 @@ impl CreateFollowup {
 impl IntoDiscordRequest for CreateFollowup {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"webhooks/{}/{}",
 			self.application_id, self.interaction_token
@@ -186,7 +186,7 @@ impl IntoDiscordRequest for CreateFollowup {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -218,7 +218,7 @@ impl GetFollowup {
 impl IntoDiscordRequest for GetFollowup {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"webhooks/{}/{}/messages/{}",
 			self.application_id, self.interaction_token, self.message_id
@@ -232,7 +232,7 @@ impl IntoDiscordRequest for GetFollowup {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -291,7 +291,7 @@ impl UpdateFollowup {
 impl IntoDiscordRequest for UpdateFollowup {
 	type Output = Message;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"webhooks/{}/{}/messages/{}",
 			self.application_id, self.interaction_token, self.message_id
@@ -305,7 +305,7 @@ impl IntoDiscordRequest for UpdateFollowup {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<Message, JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<Message, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -337,7 +337,7 @@ impl DeleteFollowup {
 impl IntoDiscordRequest for DeleteFollowup {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"webhooks/{}/{}/messages/{}",
 			self.application_id, self.interaction_token, self.message_id
@@ -351,7 +351,7 @@ impl IntoDiscordRequest for DeleteFollowup {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -377,7 +377,7 @@ impl GetGlobalCommands {
 impl IntoDiscordRequest for GetGlobalCommands {
 	type Output = Vec<ApplicationCommand>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!("applications/{}/commands", self.application_id);
 		let route_key =
 			format!("GET /applications/{}/commands", self.application_id);
@@ -391,7 +391,7 @@ impl IntoDiscordRequest for GetGlobalCommands {
 
 	fn parse_response(
 		bytes: &[u8],
-	) -> Result<Vec<ApplicationCommand>, JsonError> {
+	) -> Result<Vec<ApplicationCommand>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -420,7 +420,7 @@ impl GetGlobalCommand {
 impl IntoDiscordRequest for GetGlobalCommand {
 	type Output = ApplicationCommand;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/commands/{}",
 			self.application_id, self.command_id
@@ -435,7 +435,9 @@ impl IntoDiscordRequest for GetGlobalCommand {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<ApplicationCommand, JsonError> {
+	fn parse_response(
+		bytes: &[u8],
+	) -> Result<ApplicationCommand, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -464,7 +466,7 @@ impl DeleteGlobalCommand {
 impl IntoDiscordRequest for DeleteGlobalCommand {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/commands/{}",
 			self.application_id, self.command_id
@@ -479,7 +481,7 @@ impl IntoDiscordRequest for DeleteGlobalCommand {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -512,7 +514,7 @@ impl GetGuildCommands {
 impl IntoDiscordRequest for GetGuildCommands {
 	type Output = Vec<ApplicationCommand>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/guilds/{}/commands",
 			self.application_id, self.guild_id
@@ -531,7 +533,7 @@ impl IntoDiscordRequest for GetGuildCommands {
 
 	fn parse_response(
 		bytes: &[u8],
-	) -> Result<Vec<ApplicationCommand>, JsonError> {
+	) -> Result<Vec<ApplicationCommand>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -563,7 +565,7 @@ impl GetGuildCommand {
 impl IntoDiscordRequest for GetGuildCommand {
 	type Output = ApplicationCommand;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/guilds/{}/commands/{}",
 			self.application_id, self.guild_id, self.command_id
@@ -580,7 +582,9 @@ impl IntoDiscordRequest for GetGuildCommand {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<ApplicationCommand, JsonError> {
+	fn parse_response(
+		bytes: &[u8],
+	) -> Result<ApplicationCommand, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -612,7 +616,7 @@ impl DeleteGuildCommand {
 impl IntoDiscordRequest for DeleteGuildCommand {
 	type Output = ();
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/guilds/{}/commands/{}",
 			self.application_id, self.guild_id, self.command_id
@@ -629,7 +633,7 @@ impl IntoDiscordRequest for DeleteGuildCommand {
 		})
 	}
 
-	fn parse_response(bytes: &[u8]) -> Result<(), JsonError> {
+	fn parse_response(bytes: &[u8]) -> Result<(), DiscordJsonError> {
 		parse_empty(bytes)
 	}
 }
@@ -665,7 +669,7 @@ impl GetCommandPermissions {
 impl IntoDiscordRequest for GetCommandPermissions {
 	type Output = GuildCommandPermissions;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/guilds/{}/commands/{}/permissions",
 			self.application_id, self.guild_id, self.command_id
@@ -684,7 +688,7 @@ impl IntoDiscordRequest for GetCommandPermissions {
 
 	fn parse_response(
 		bytes: &[u8],
-	) -> Result<GuildCommandPermissions, JsonError> {
+	) -> Result<GuildCommandPermissions, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -713,7 +717,7 @@ impl GetGuildCommandPermissions {
 impl IntoDiscordRequest for GetGuildCommandPermissions {
 	type Output = Vec<GuildCommandPermissions>;
 
-	fn into_discord_request(self) -> Result<DiscordRequest, JsonError> {
+	fn into_discord_request(self) -> Result<DiscordRequest, DiscordJsonError> {
 		let path = format!(
 			"applications/{}/guilds/{}/commands/permissions",
 			self.application_id, self.guild_id
@@ -732,7 +736,7 @@ impl IntoDiscordRequest for GetGuildCommandPermissions {
 
 	fn parse_response(
 		bytes: &[u8],
-	) -> Result<Vec<GuildCommandPermissions>, JsonError> {
+	) -> Result<Vec<GuildCommandPermissions>, DiscordJsonError> {
 		parse_json(bytes)
 	}
 }
@@ -752,7 +756,7 @@ mod tests {
 
 	// ---- Interaction Responses ----
 
-	#[test]
+	#[beet::test]
 	fn get_original_interaction_response_into_request() {
 		let req = GetOriginalInteractionResponse::new(app_id(), "tok123")
 			.into_discord_request()
@@ -766,7 +770,7 @@ mod tests {
 		assert!(matches!(req.body, RequestBody::None));
 	}
 
-	#[test]
+	#[beet::test]
 	fn delete_original_interaction_response_into_request() {
 		let req = DeleteOriginalInteractionResponse::new(app_id(), "tok123")
 			.into_discord_request()
@@ -782,7 +786,7 @@ mod tests {
 
 	// ---- Followups ----
 
-	#[test]
+	#[beet::test]
 	fn create_followup_into_request() {
 		let req = CreateFollowup::new(app_id(), "tok123")
 			.content("hi")
@@ -801,7 +805,7 @@ mod tests {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn create_followup_skips_none_fields() {
 		let req = CreateFollowup::new(app_id(), "tok123")
 			.into_discord_request()
@@ -817,7 +821,7 @@ mod tests {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn get_followup_into_request() {
 		let req = GetFollowup::new(app_id(), "tok123", msg_id())
 			.into_discord_request()
@@ -828,7 +832,7 @@ mod tests {
 		assert!(matches!(req.body, RequestBody::None));
 	}
 
-	#[test]
+	#[beet::test]
 	fn update_followup_into_request() {
 		let req = UpdateFollowup::new(app_id(), "tok123", msg_id())
 			.content("edited")
@@ -845,7 +849,7 @@ mod tests {
 		}
 	}
 
-	#[test]
+	#[beet::test]
 	fn delete_followup_into_request() {
 		let req = DeleteFollowup::new(app_id(), "tok123", msg_id())
 			.into_discord_request()
@@ -858,7 +862,7 @@ mod tests {
 
 	// ---- Global Commands ----
 
-	#[test]
+	#[beet::test]
 	fn get_global_commands_into_request() {
 		let req = GetGlobalCommands::new(app_id())
 			.into_discord_request()
@@ -869,7 +873,7 @@ mod tests {
 		assert!(matches!(req.body, RequestBody::None));
 	}
 
-	#[test]
+	#[beet::test]
 	fn get_global_command_into_request() {
 		let req = GetGlobalCommand::new(app_id(), cmd_id())
 			.into_discord_request()
@@ -879,7 +883,7 @@ mod tests {
 		assert!(matches!(req.method, HttpMethod::Get));
 	}
 
-	#[test]
+	#[beet::test]
 	fn delete_global_command_into_request() {
 		let req = DeleteGlobalCommand::new(app_id(), cmd_id())
 			.into_discord_request()
@@ -892,7 +896,7 @@ mod tests {
 
 	// ---- Guild Commands ----
 
-	#[test]
+	#[beet::test]
 	fn get_guild_commands_into_request() {
 		let req = GetGuildCommands::new(app_id(), guild_id())
 			.into_discord_request()
@@ -902,7 +906,7 @@ mod tests {
 		assert!(matches!(req.method, HttpMethod::Get));
 	}
 
-	#[test]
+	#[beet::test]
 	fn get_guild_command_into_request() {
 		let req = GetGuildCommand::new(app_id(), guild_id(), cmd_id())
 			.into_discord_request()
@@ -911,7 +915,7 @@ mod tests {
 		assert_eq!(req.route_key, "GET /applications/100/guilds/200/commands");
 	}
 
-	#[test]
+	#[beet::test]
 	fn delete_guild_command_into_request() {
 		let req = DeleteGuildCommand::new(app_id(), guild_id(), cmd_id())
 			.into_discord_request()
@@ -927,7 +931,7 @@ mod tests {
 
 	// ---- Command Permissions ----
 
-	#[test]
+	#[beet::test]
 	fn get_command_permissions_into_request() {
 		let req = GetCommandPermissions::new(app_id(), guild_id(), cmd_id())
 			.into_discord_request()
@@ -944,7 +948,7 @@ mod tests {
 		assert!(matches!(req.body, RequestBody::None));
 	}
 
-	#[test]
+	#[beet::test]
 	fn get_guild_command_permissions_into_request() {
 		let req = GetGuildCommandPermissions::new(app_id(), guild_id())
 			.into_discord_request()

@@ -1,4 +1,4 @@
-//! Discord helpers — custom types and extension traits layered on top of
+//! Discord helpers, custom types and extension traits layered on top of
 //! `twilight-model`.
 mod custom;
 pub use custom::*;
@@ -6,8 +6,6 @@ mod events;
 pub use events::*;
 mod ext;
 pub use ext::*;
-mod discord_query;
-pub use discord_query::*;
 mod tw_gateway;
 pub use tw_gateway::*;
 mod tw_http;
