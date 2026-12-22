@@ -33,11 +33,22 @@ use twilight_model::user::CurrentUserGuild;
 
 /// Create a message in a channel.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, some_message_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// let msg = CreateMessage::new(channel_id)
 ///     .content("Hello!")
 ///     .reply_to(some_message_id);
 /// let created: Message = http.send(msg).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone, Serialize)]
 pub struct CreateMessage {
@@ -126,10 +137,21 @@ impl IntoDiscordRequest for CreateMessage {
 
 /// Create a message with a file attachment (multipart upload).
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, bytes: Vec<u8>) -> Result<(), HttpError> {
 /// let req = CreateMessageWithFile::new(channel_id, "logo.png", bytes)
 ///     .content("Here's the file!");
 /// let msg: Message = http.send(req).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct CreateMessageWithFile {
@@ -191,10 +213,21 @@ impl IntoDiscordRequest for CreateMessageWithFile {
 
 /// Fetch messages from a channel with optional pagination.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, some_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// let msgs: Vec<Message> = http.send(
 ///     GetChannelMessages::new(channel_id).limit(100).before(some_id)
 /// ).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetChannelMessages {
@@ -282,8 +315,19 @@ impl IntoDiscordRequest for GetChannelMessages {
 
 /// Get a single message by ID.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// let msg: Message = http.send(GetMessage::new(channel_id, message_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetMessage {
@@ -329,8 +373,19 @@ impl IntoDiscordRequest for GetMessage {
 
 /// Delete a message.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// http.send(DeleteMessage::new(channel_id, message_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct DeleteMessage {
@@ -377,10 +432,21 @@ impl IntoDiscordRequest for DeleteMessage {
 
 /// Edit an existing message.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// let edited: Message = http.send(
 ///     EditMessage::new(channel_id, message_id).content("updated!")
 /// ).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone, Serialize)]
 pub struct EditMessage {
@@ -459,8 +525,19 @@ impl IntoDiscordRequest for EditMessage {
 
 /// Get channel information.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>) -> Result<(), HttpError> {
 /// let ch: Channel = http.send(GetChannel::new(channel_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetChannel {
@@ -494,8 +571,19 @@ impl IntoDiscordRequest for GetChannel {
 
 /// Fire a *Typing Start* event in a channel.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>) -> Result<(), HttpError> {
 /// http.send(CreateTypingTrigger::new(channel_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct CreateTypingTrigger {
@@ -529,8 +617,19 @@ impl IntoDiscordRequest for CreateTypingTrigger {
 
 /// Get all pinned messages in a channel.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>) -> Result<(), HttpError> {
 /// let pins: Vec<Message> = http.send(GetPins::new(channel_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetPins {
@@ -564,8 +663,19 @@ impl IntoDiscordRequest for GetPins {
 
 /// Pin a message in a channel.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// http.send(CreatePin::new(channel_id, message_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct CreatePin {
@@ -609,8 +719,19 @@ impl IntoDiscordRequest for CreatePin {
 
 /// Unpin a message in a channel.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, message_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// http.send(DeletePin::new(channel_id, message_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct DeletePin {
@@ -658,8 +779,19 @@ impl IntoDiscordRequest for DeletePin {
 
 /// Get guild information (with approximate member counts by default).
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, guild_id: Id<GuildMarker>) -> Result<(), HttpError> {
 /// let guild: Guild = http.send(GetGuild::new(guild_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetGuild {
@@ -710,10 +842,21 @@ impl IntoDiscordRequest for GetGuild {
 
 /// List all channels in a guild.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, guild_id: Id<GuildMarker>) -> Result<(), HttpError> {
 /// let channels: Vec<Channel> = http.send(
 ///     GetGuildChannels::new(guild_id)
 /// ).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetGuildChannels {
@@ -747,10 +890,21 @@ impl IntoDiscordRequest for GetGuildChannels {
 
 /// List guilds the current user (bot) is a member of.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient) -> Result<(), HttpError> {
 /// let guilds: Vec<CurrentUserGuild> = http.send(
 ///     GetCurrentUserGuilds::new().limit(100)
 /// ).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetCurrentUserGuilds {
@@ -835,8 +989,19 @@ impl IntoDiscordRequest for GetCurrentUserGuilds {
 
 /// Get the current bot user.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient) -> Result<(), HttpError> {
 /// let me: CurrentUser = http.send(GetCurrentUser).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct GetCurrentUser;
@@ -866,12 +1031,23 @@ impl IntoDiscordRequest for GetCurrentUser {
 
 /// Respond to an interaction (initial response).
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, token: String, interaction: Interaction) -> Result<(), HttpError> {
 /// http.send(CreateInteractionResponse::new(
 ///     interaction.id,
 ///     interaction.token.clone(),
 ///     InteractionResponse::pong(),
 /// )).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct CreateInteractionResponse {
@@ -923,11 +1099,22 @@ impl IntoDiscordRequest for CreateInteractionResponse {
 
 /// Edit the original interaction response (for deferred or follow-up).
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, app_id: Id<ApplicationMarker>, token: String) -> Result<(), HttpError> {
 /// let msg: Message = http.send(
 ///     EditOriginalInteractionResponse::new(app_id, token)
 ///         .content("Done!")
 /// ).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone, Serialize)]
 pub struct EditOriginalInteractionResponse {
@@ -1004,10 +1191,21 @@ impl IntoDiscordRequest for EditOriginalInteractionResponse {
 
 /// Register (or overwrite) global application commands.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, app_id: Id<ApplicationMarker>, commands: Vec<ApplicationCommand>) -> Result<(), HttpError> {
 /// let registered: Vec<ApplicationCommand> = http.send(
 ///     SetGlobalCommands::new(app_id, commands)
 /// ).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct SetGlobalCommands {
@@ -1056,10 +1254,21 @@ impl IntoDiscordRequest for SetGlobalCommands {
 
 /// Register (or overwrite) guild-scoped application commands.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, guild_id: Id<GuildMarker>, app_id: Id<ApplicationMarker>, commands: Vec<ApplicationCommand>) -> Result<(), HttpError> {
 /// let registered: Vec<ApplicationCommand> = http.send(
 ///     SetGuildCommands::new(app_id, guild_id, commands)
 /// ).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct SetGuildCommands {
@@ -1120,11 +1329,22 @@ impl IntoDiscordRequest for SetGuildCommands {
 
 /// Add a reaction to a message.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, msg_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// // Unicode emoji
 /// http.send(CreateReaction::new(channel_id, msg_id, "👍")).await?;
 /// // Custom emoji
 /// http.send(CreateReaction::new(channel_id, msg_id, "blobcat:123456789")).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct CreateReaction {
@@ -1176,8 +1396,19 @@ impl IntoDiscordRequest for CreateReaction {
 
 /// Remove the bot's own reaction from a message.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, msg_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// http.send(DeleteOwnReaction::new(channel_id, msg_id, "👍")).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct DeleteOwnReaction {
@@ -1228,8 +1459,19 @@ impl IntoDiscordRequest for DeleteOwnReaction {
 
 /// Remove all reactions from a message.
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, msg_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// http.send(DeleteAllReactions::new(channel_id, msg_id)).await?;
+/// # Ok(())
+/// # }
 /// ```
 #[derive(Debug, Clone)]
 pub struct DeleteAllReactions {

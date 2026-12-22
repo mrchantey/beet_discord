@@ -14,11 +14,9 @@ The bot's token and the model's key are `<SecretBlock/>`s of the stack: a
 full apply writes each from the launch's environment (`DISCORD_TOKEN`,
 `OPENAI_API_KEY`, ie loaded by `<Secrets/>` from `examples/secrets.toml`) into
 the stack's parameter store, and the box, granted read on exactly those two
-(`ReadsSecrets`), reads them there at every start. The served bot sits under
-the `<Stack {SsmSecrets}>`, so the bot and its model read the parameters by
-label, each labelled as its environment variable, wherever `serve` runs: a
-local `serve` needs the deploy's AWS credentials, `chatbot.bsx` is the local
-run.
+(`ReadsSecrets`), reads them there at every start. The bot and its model
+read each by name, which finds its `<SecretBlock/>`, so a local `serve` of
+this file reads the launch's environment and the box the parameter.
 
 ## Usage
 
@@ -41,7 +39,7 @@ A live deploy needs AWS credentials in the environment, plus `tofu` and
 <Router {(RequestLogger, HelpHandler)}>
 	<RequireCfg cfg="feature:deploy"/>
 	<Secrets/>
-	<Stack name="beet-discord-chatbot" {(AwsRegion("us-west-2"), SsmSecrets)}>
+	<Stack name="beet-discord-chatbot" {AwsRegion("us-west-2")}>
 		<SecretBlock bx:ref="discord_token" label="DISCORD_TOKEN" env="DISCORD_TOKEN" note="the bot's Discord token"/>
 		<SecretBlock bx:ref="openai_api_key" label="OPENAI_API_KEY" env="OPENAI_API_KEY" note="the chat model's api key"/>
 		<!-- the bot, the box's boot route -->

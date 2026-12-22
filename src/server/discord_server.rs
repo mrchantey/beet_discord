@@ -42,8 +42,8 @@ use twilight_model::id::marker::ApplicationMarker;
 /// options ([`SlashCommands`]).
 ///
 /// It logs in as the bot its [`DiscordHttpClient`] authenticates as, the
-/// token the record it names, `DISCORD_TOKEN` by default, read through the
-/// server's nearest [`SecretStore`], else the launch's environment:
+/// token the record it names, `DISCORD_TOKEN` by default, read by name from
+/// the server ([`StoredSecret::nearest`]):
 /// `<DiscordServer {DiscordHttpClient{token:"MY_BOT_TOKEN"}}>`.
 #[derive(Debug, Clone, Component, Reflect)]
 #[reflect(Component, Default)]

@@ -74,13 +74,24 @@ impl std::error::Error for DiscordJsonError {}
 ///
 /// # Examples
 ///
-/// ```ignore
+/// ```no_run
+/// # use beet_discord::prelude::*;
+/// # use twilight_model::application::command::Command as ApplicationCommand;
+/// # use twilight_model::channel::message::Message;
+/// # use twilight_model::guild::Guild;
+/// # use twilight_model::http::interaction::InteractionResponse;
+/// # use twilight_model::id::marker::*;
+/// # use twilight_model::user::CurrentUser;
+/// # use twilight_model::user::CurrentUserGuild;
+/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, some_message_id: Id<MessageMarker>) -> Result<(), HttpError> {
 /// // CreateMessage stores the channel_id and body fields.
 /// let msg = CreateMessage::new(channel_id)
 ///     .content("Hello!")
 ///     .reply_to(some_message_id);
 ///
 /// let response: Message = http.send(msg).await?;
+/// # Ok(())
+/// # }
 /// ```
 pub trait IntoDiscordRequest {
 	/// The type returned in the response body (e.g. `Message`, `()`, …).

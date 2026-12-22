@@ -11,9 +11,20 @@
 //! [`IntoDiscordRequest`].  The single entry-point is
 //! [`DiscordHttpClient::send`]:
 //!
-//! ```ignore
+//! ```no_run
+//! # use beet_discord::prelude::*;
+//! # use twilight_model::application::command::Command as ApplicationCommand;
+//! # use twilight_model::channel::message::Message;
+//! # use twilight_model::guild::Guild;
+//! # use twilight_model::http::interaction::InteractionResponse;
+//! # use twilight_model::id::marker::*;
+//! # use twilight_model::user::CurrentUser;
+//! # use twilight_model::user::CurrentUserGuild;
+//! # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>) -> Result<(), HttpError> {
 //! let msg = CreateMessage::new(channel_id).content("Hello!");
 //! let created: Message = http.send(msg).await?;
+//! # Ok(())
+//! # }
 //! ```
 
 use crate::prelude::*;
@@ -249,8 +260,8 @@ impl DiscordHttpClient {
 	}
 
 	/// The client nearest `caller`, its token the record named by
-	/// [`token`](Self::token) in `caller`'s nearest [`SecretStore`], else
-	/// the launch's environment ([`StoredSecret::nearest`]).
+	/// [`token`](Self::token), read by name from `caller`
+	/// ([`StoredSecret::nearest`]).
 	///
 	/// ## Errors
 	///
@@ -307,7 +318,16 @@ impl DiscordHttpClient {
 	/// Auth and user-agent headers are attached automatically. Rate-limit
 	/// back-off and retry logic are handled internally.
 	///
-	/// ```ignore
+	/// ```no_run
+	/// # use beet_discord::prelude::*;
+	/// # use twilight_model::application::command::Command as ApplicationCommand;
+	/// # use twilight_model::channel::message::Message;
+	/// # use twilight_model::guild::Guild;
+	/// # use twilight_model::http::interaction::InteractionResponse;
+	/// # use twilight_model::id::marker::*;
+	/// # use twilight_model::user::CurrentUser;
+	/// # use twilight_model::user::CurrentUserGuild;
+	/// # async fn send(http: DiscordHttpClient, channel_id: Id<ChannelMarker>, guild_id: Id<GuildMarker>) -> Result<(), HttpError> {
 	/// // Create a message
 	/// let msg: Message = http.send(
 	///     CreateMessage::new(channel_id).content("hello")
@@ -318,6 +338,8 @@ impl DiscordHttpClient {
 	///
 	/// // Get guild info
 	/// let guild: Guild = http.send(GetGuild::new(guild_id)).await?;
+	/// # Ok(())
+	/// # }
 	/// ```
 	pub async fn send<R: IntoDiscordRequest>(
 		&self,
