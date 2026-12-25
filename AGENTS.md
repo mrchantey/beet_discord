@@ -16,6 +16,6 @@ What differs from Beet's conventions:
 - `just cli <args>`: this repo's beet binary, the stock runner plus `DiscordPlugin`, serving `main.bsx`
 - `just cli --entry=examples/<name>.bsx`: run an example
 - `just test`: the native suite, with the `deploy` feature so the deploy example loads too
-- `just fmt`: the pinned nightly format, never `cargo fmt`
+- `just fmt`: the pinned nightly format
 
 A live run needs a bot token, `DISCORD_TOKEN`, and the chat bot an `OPENAI_API_KEY`, each in the environment or the secrets document `<Secrets/>` loads.
